@@ -19,7 +19,7 @@ export function processTranslations(
     if (typeof node !== 'object' || node === null) return node
 
     // Shallow clone the node to avoid mutating the original schema
-    const newNode = { ...node } as any
+    const newNode = { ...node } as Record<string, unknown>
 
     // Recursively process all properties of the node
     for (const key in newNode) {
@@ -31,12 +31,9 @@ export function processTranslations(
         newNode[key] = value.replace(/\$t\(([^)]+)\)/g, (_, tKey) => {
           return translations[tKey] || `$t(${tKey})` // Fallback to original if key missing
         })
-      } else if (Array.isArray(newNode[key])) {
+      } else if (Array.isArray(value)) {
         // If the property is an array (like 'children'), recurse
-        newNode[key] = processTranslations(newNode[key], translations)
-      } else if (typeof value === 'object' && value !== null) {
-        // If it's a nested object (like 'attrs'), we could recurse here too if needed
-        // For FormKit schema, usually children is the main thing to recurse
+        newNode[key] = processTranslations(value as FormKitSchemaDefinition, translations)
       }
     }
 
